@@ -1,10 +1,14 @@
 #include "GuiText.h"
+#include "Logger.h"
 void GuiText::updateText() {
 	vertexBuffer.clear();
 	texBuffer.clear();
 	indexBuffer.clear();
 	if (manager != nullptr) {
 		textureRef = manager->getPage();
+	} else {
+		Logger::print(Logger::Error, "[GuiText]: BMFontManager is null");
+		return;
 	}
 	if (text.empty()) return;
 	float cursorX = 0;
