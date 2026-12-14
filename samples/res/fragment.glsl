@@ -1,7 +1,6 @@
 #version 330 core
 //Change this number if you want use other count of point lights.
 #define MAX_POINT_LIGHTS 64
-precision mediump float;
 
 out vec4 color;
 
