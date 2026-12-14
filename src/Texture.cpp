@@ -51,11 +51,13 @@ Texture::Texture(std::vector<GLubyte> rgba, Program* p, Config cfg) {
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, cfg.textureMinFilter);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, cfg.textureMagFilter);
 		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, dat);
+		#ifdef ENABLE_GL_DEBUG
 		GLenum err = glGetError();
 		if (err != GL_NO_ERROR) {
 			Logger::print(Logger::Error, "[Texture]: Texture setup failure: GL error: " + std::to_string(err));
 			return;
 		}
+		#endif
 		if (cfg.useMipmap) {
 			glGenerateMipmap(GL_TEXTURE_2D);
 		}
@@ -85,10 +87,12 @@ Texture::Texture(std::vector<GLubyte> rgba, Program* p, Config cfg) {
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, cfg.textureMinFilter);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, cfg.textureMagFilter);
 		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, colorBuffer.data());
+		#ifdef ENABLE_GL_DEBUG
 		GLenum err = glGetError();
-		if (err != GL_NO_ERROR) {
-			Logger::print(Logger::Error, "[Texture]: Texture setup failure: GL error: " + std::to_string(err));
-		}
+			if (err != GL_NO_ERROR) {
+				Logger::print(Logger::Error, "[Texture]: Texture setup failure: GL error: " + std::to_string(err));
+			}
+		#endif
 		if (cfg.useMipmap) {
 			glGenerateMipmap(GL_TEXTURE_2D);
 		}
@@ -125,4 +129,17 @@ void Texture::dispose() {
 	glDeleteTextures(1, &textureId);
 	textureId = 0;
 	colorBuffer.clear();
+}
+std::unique_ptr<Texture> Texture::subTexture(int x, int y, int w, int h, Program* p, Texture::Config subTexCfg) {
+	std::unique_ptr<Texture> ret = nullptr;
+	GLuint fbo;
+	glGenFramebuffers(1, &fbo);
+	glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, textureId, 0);
+	std::vector<GLubyte> pixels(w * h * 4);
+	glReadPixels(x, y, w, h, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+	glDeleteFramebuffers(1, &fbo);
+	ret = std::make_unique<Texture>(pixels.data(), p, subTexCfg, w, h);
+	return ret;
 }
