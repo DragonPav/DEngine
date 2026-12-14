@@ -24,6 +24,7 @@ Object3D::~Object3D() {
 }
 void Object3D::setPosition(Vector3 pos) {
 	position = pos;
+	model.values[3] = glm::vec4(pos.getX(), pos.getY(), pos.getZ(), 1.0f);
 }
 void Object3D::setBounds(BoundingBox bb) {
 	bounds = bb;
@@ -191,11 +192,13 @@ void Object3D::render(Program* currentProgram, bool isShadowPass) {
 	}
 	glUniform1i(texture->getTextureSample(), texture->getGLType() - GL_TEXTURE0);
 	glDrawElements(polygonMode, (GLuint) indexBuffer.size(), GL_UNSIGNED_INT, 0);
-	GLenum err = glGetError();
-	if (err != GL_NO_ERROR) {
-		Logger::print(Logger::Error, "[Object3D]: OpenGL error occured: " + std::to_string(err));
-		return;
-	}
+	#ifdef ENABLE_GL_DEBUG
+		GLenum err = glGetError();
+		if (err != GL_NO_ERROR) {
+			Logger::print(Logger::Error, "[Object3D]: OpenGL error occured: " + std::to_string(err));
+			return;
+		}
+	#endif
 	glBindVertexArray(0);
 	glBindTexture(GL_TEXTURE_2D, 0);
 	if (normalMap != nullptr) {
@@ -205,6 +208,7 @@ void Object3D::render(Program* currentProgram, bool isShadowPass) {
 	glActiveTexture(GL_TEXTURE0);
 }
 void Object3D::dispose() {
+	if (b.VAO == 0) return;
 	glDeleteVertexArrays(1, &b.VAO);
 	std::vector<GLuint> buffersToDelete = {b.VBO, b.VBOtexture, b.EBO};
 	if (cam->getRenderUtils()->getLighting() != nullptr) buffersToDelete.push_back(b.VBOnormal);

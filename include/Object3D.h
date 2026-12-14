@@ -14,11 +14,6 @@ private:
 	Vector3 position;
 	Matrix4 model;
 	BoundingBox bounds;
-	std::vector<GLfloat> vertexBuffer;
-	std::vector<GLuint> indexBuffer;
-	std::vector<GLfloat> texBuffer;
-	std::vector<GLfloat> normalBuffer;
-	std::vector<GLfloat> tangentBuffer;
 	Texture* texture;
 	ObjectBuffer b;
 	Camera* cam = nullptr;
@@ -30,9 +25,15 @@ private:
 	GLint normalMatrixLocation = -1;
 	GLint useNormalMapLocation = -1;
 	GLint normalMapSampleLocation = -1;
-	friend class StaticModel;
+	friend class ObjectGroup;
 	friend class ObjectCreator;
+	friend class ObjectInstance;
 public:
+	std::vector<GLfloat> vertexBuffer;
+	std::vector<GLuint> indexBuffer;
+	std::vector<GLfloat> texBuffer;
+	std::vector<GLfloat> normalBuffer;
+	std::vector<GLfloat> tangentBuffer;
 	void setPosition(Vector3 pos);
 	void setBounds(BoundingBox bb);
 	void setTexture(Texture* tex);
@@ -54,5 +55,5 @@ public:
 	void dispose();
 	Object3D() = delete;
 	Object3D(Camera* camera, RenderUtils* rend, Texture* tex);
-	~Object3D();
+	virtual ~Object3D();
 };
