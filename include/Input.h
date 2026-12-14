@@ -13,14 +13,15 @@
  */
 class Input {
 private:
-	std::unordered_map<int, std::function<void(int, int)>> mouseButtonCallbacks;
-	std::unordered_map<int, std::function<void(double, double)>> mousePosCallbacks;
+	std::unordered_map<int, std::function<bool(int, int)>> mouseButtonCallbacks;
+	std::unordered_map<int, std::function<bool(double, double)>> mousePosCallbacks;
 	std::unordered_map<int, std::function<void(int, int)>> keyboardCallbacks;
 	int nextMouseButtonId = 0;
 	int nextMousePosId = 0;
 	int nextKeyboardId = 0;
 	#ifdef __ANDROID__
 		void* window = nullptr;
+		uint32_t pointerLast = 0;
 	#else
 		void mouse_button(GLFWwindow* win, int button, int action, int mods);
 		void mouse_move(GLFWwindow* win, double xpos, double ypos);
@@ -31,11 +32,11 @@ public:
 	static const int KEY_PRESSED = 1;
 	static const int KEY_RELEASED = 0;
 	/** @brief Add mouse button processing callback */
-	int addMouseButtonCallback(std::function<void(int, int)> cb);
+	int addMouseButtonCallback(std::function<bool(int, int)> cb);
 	/** @brief Remove mouse button processing callback */
 	void removeMouseButtonCallback(int id);
 	/** @brief Add mouse position processing callback */
-	int addMousePosCallback(std::function<void(double, double)> cb);
+	int addMousePosCallback(std::function<bool(double, double)> cb);
 	/** @brief Remove mouse position processing callback */
 	void removeMousePosCallback(int id);
 	/** @brief Add keyboard callback */
@@ -44,6 +45,8 @@ public:
 	void removeKeyboardCallback(int id);
 	Input() = delete;
 	#ifdef __ANDROID__
+		/** @brief Get last pointer id */
+		uint32_t getLastPointerId();
 		/** Must be called for input processing on Android OS */
 		bool handleAndroidInput(const AInputEvent* event);
 		Input(void* win);
