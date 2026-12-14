@@ -7,7 +7,7 @@
 #include "Camera.h"
 #include "ObjectCreator.h"
 #include "Input.h"
-#include "CameraControl.h"
+#include "CameraControlOrbital.h"
 GLFWwindow* window = nullptr;
 int main() {
 	//--GLFW INIT--
@@ -74,7 +74,7 @@ int main() {
 			glfwSetWindowShouldClose(window, GLFW_TRUE);
 		}
 	});
-	CameraControl cc(&input);
+	CameraControlOrbital cc(&input);
 	cam.setCameraControl(&cc);
 	glEnable(GL_DEPTH_TEST);
 	glEnable(GL_BLEND);

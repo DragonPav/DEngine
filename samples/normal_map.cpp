@@ -1,14 +1,13 @@
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 #include <iostream>
-#include <vector>
 #include <memory>
 #include "Program.h"
 #include "Object3D.h"
 #include "Camera.h"
 #include "ObjectCreator.h"
 #include "Input.h"
-#include "CameraControl.h"
+#include "CameraControlOrbital.h"
 GLFWwindow* window = nullptr;
 int main() {
 	//--GLFW INIT--
@@ -61,9 +60,9 @@ int main() {
 	cam.setCameraPos(Vector3(0.5f, 2, 2));
 	cam.lookAt(Vector3(0, 0, 0));
 	//--OBJECTS--
-	Texture cat(&program, "res\\out.png", Texture::Config());
-	Texture normalMap(&program, "res\\normal.png", Texture::Config());
-	std::unique_ptr<Object3D> box = ObjectCreator::createBox(Vector3(0, 0.5f, 0), Vector3(1, 1, 1), &cam, &cat);
+	Texture cat(&program, "res\\sample_normal_color.jpg", Texture::Config());
+	Texture normalMap(&program, "res\\sample_normal_map.png", Texture::Config());
+	std::unique_ptr<Object3D> box = ObjectCreator::createBox(Vector3(0, -0.5f, 0), Vector3(5, 1, 5), &cam, &cat);
 	box->setNormalMap(&normalMap);
 	box->setup();
 	cam.perspective(80, (float) width / (float) height, 0.1f, 100.0f);
@@ -74,9 +73,12 @@ int main() {
 			glfwSetWindowShouldClose(window, GLFW_TRUE);
 		}
 	});
-	CameraControl cc(&input);
+	CameraControlOrbital cc(&input);
 	cam.setCameraControl(&cc);
 	glEnable(GL_DEPTH_TEST);
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glEnable(GL_CULL_FACE);
 	while (!glfwWindowShouldClose(window)) {
 		glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);

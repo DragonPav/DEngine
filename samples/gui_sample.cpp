@@ -10,7 +10,7 @@
 #include "Camera.h"
 #include "ObjectCreator.h"
 #include "Input.h"
-#include "CameraControl.h"
+#include "CameraControlOrbital.h"
 #include "AudioManager.h"
 #include "GuiScreen.h"
 #include "BMFontManager.h"
@@ -98,7 +98,7 @@ int main() {
 			glfwSetWindowShouldClose(window, GLFW_TRUE);
 		}
 	});
-	CameraControl cc(&input);
+	CameraControlOrbital cc(&input);
 	cam.setCameraControl(&cc);
 	//--SOUND--
 	AudioManager am;
@@ -107,19 +107,20 @@ int main() {
 	std::shared_ptr<Sound> click2 = std::move(click);
 	//--GUI--
 	Camera orthoCam(&re);
-	std::shared_ptr<GuiButton> button = std::make_shared<GuiButton>(Vector2(75, 40), Vector2(150, 80), &orthoCam, &buttonN, [click2]() {
+	std::shared_ptr<GuiButton> button = std::make_shared<GuiButton>(Vector2(75, 40), Vector2(180, 80), &orthoCam, &buttonN, [click2]() {
 		click2->play();
 		if (!saveScreenshot()) {
 			std::cerr << "Screenshot not saved" << std::endl;
 		}
 	});
 	BMFontManager fontManager("res\\Main.fnt", "res\\Main.png", &programG);
-	std::shared_ptr<GuiText> text = std::make_shared<GuiText>(L"Сделать скриншот", Vector2(0, 0), Vector2(0.2f, 0.2f), &orthoCam, &fontManager);
+	std::shared_ptr<GuiText> text = std::make_shared<GuiText>(L"Сделать скриншот", Vector2(0, 20), Vector2(0.3f, 0.3f), &orthoCam, &fontManager);
 	text->setTintColor(Vector4(1, 0, 0, 1));
 	GuiScreen gui(&re, &input, Vector2(width, height));
 	gui.addButton(button);
 	gui.addElement(text);
 	glEnable(GL_DEPTH_TEST);
+	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	glUseProgram(program.getId());
 	while (!glfwWindowShouldClose(window)) {

@@ -1,14 +1,14 @@
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 #include <iostream>
-#include <vector>
 #include <memory>
 #include "Program.h"
 #include "Object3D.h"
+#include "ObjectInstance.h"
 #include "Camera.h"
 #include "ObjectCreator.h"
 #include "Input.h"
-#include "CameraControl.h"
+#include "CameraControlOrbital.h"
 GLFWwindow* window = nullptr;
 int main() {
 	//--GLFW INIT--
@@ -60,7 +60,14 @@ int main() {
 	Texture tex({0, 0xff, 0, 0xff}, &program, Texture::Config());
 	std::ifstream monkey_file("res\\monkey.obj");
 	std::unique_ptr<Object3D> box = ObjectCreator::createFromOBJ(&monkey_file, Vector3(0, 0, 0), &cam, &tex);
-	box->setup();
+	std::unique_ptr<ObjectInstance> instance = std::make_unique<ObjectInstance>(&cam, &re, &tex);
+	instance->initFrom(std::move(box), 10, true);
+	int j = 0;
+	for (int i = 0; i < 10; ++i) {
+		j++;
+		glm::mat4 mat = glm::translate(glm::mat4(1.0f), glm::vec3(i * 2.0f, 0.0f, j));
+		instance->addInstance(mat);
+	}
 	cam.perspective(80, (float) width / (float) height, 0.1f, 100.0f);
 	//--INPUT--
 	Input input(window);
@@ -69,15 +76,15 @@ int main() {
 			glfwSetWindowShouldClose(window, GLFW_TRUE);
 		}
 	});
-	CameraControl cc(&input);
+	CameraControlOrbital cc(&input);
 	cam.setCameraControl(&cc);
 	glEnable(GL_DEPTH_TEST);
 	while (!glfwWindowShouldClose(window)) {
 		glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		
-		box->begin();
-		box->render(&program, false);
+		instance->begin();
+		instance->render(&program, false);
 
 		cam.updateFrustum();
 		glfwSwapBuffers(window);

@@ -1,14 +1,13 @@
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 #include <iostream>
-#include <vector>
 #include <memory>
 #include "Program.h"
 #include "Object3D.h"
 #include "Camera.h"
 #include "ObjectCreator.h"
 #include "Input.h"
-#include "CameraControl.h"
+#include "CameraControlFirst.h"
 GLFWwindow* window = nullptr;
 int main() {
 	//--GLFW INIT--
@@ -86,7 +85,7 @@ int main() {
 			glfwSetWindowShouldClose(window, GLFW_TRUE);
 		}
 	});
-	CameraControl cc(&input);
+	CameraControlFirst cc(&input);
 	cam.setCameraControl(&cc);
 	glEnable(GL_DEPTH_TEST);
 	while (!glfwWindowShouldClose(window)) {
