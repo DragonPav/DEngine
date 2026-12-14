@@ -1,15 +1,18 @@
 cmake_minimum_required(VERSION 3.10.0)
 
-project(DEngine VERSION 1.3.8 LANGUAGES C CXX)
+project(DEngine VERSION 1.4.0 LANGUAGES C CXX)
 
 option(DENGINE_COMPILE_SAMPLES "Compile samples of DEngine" ON)
 option(BUILD_SHARED_LIBS "Compile shared libs" ON)
+option(DENGINE_ENABLE_GL_DEBUG "Debug OpenGL errors" ON)
 file(GLOB DENGINE_SOURCES "src/*.cpp" "src/miniaudio.c")
 file(GLOB DENGINE_HEADERS "include/*.h")
-
 if(WIN32 OR LINUX)
-	message(STATUS "Compiling for Windows")
+	message(STATUS "Compiling for desktop")
 	add_library(DEngine ${DENGINE_SOURCES} ${DENGINE_HEADERS} version.rc)
+	if(${DENGINE_ENABLE_GL_DEBUG})
+		target_compile_definitions(DEngine PRIVATE ENABLE_GL_DEBUG)
+	endif()
 	target_compile_definitions(DEngine PRIVATE GLEW_BUILD GLEW_STATIC)
 
 	target_include_directories(DEngine
@@ -37,7 +40,7 @@ elseif(ANDROID)
 	find_library(android-lib android REQUIRED)
 	target_link_libraries(DEngine PUBLIC ${gles3-lib} ${log-lib} ${android-lib})
 else()
-	message(FATAL_ERROR "Platform not supported yet.")
+	message(FATAL_ERROR "Platform not supported yet. :(")
 endif()
 # Samples
 if(${DENGINE_COMPILE_SAMPLES})

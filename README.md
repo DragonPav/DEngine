@@ -32,6 +32,7 @@
 ### CMake flags
 - **DENGINE_COMPILE_SAMPLES**: Compile samples for desktops if ON, **not** supported on Android yet.
 - **BUILD_SHARED_LIBS**: Enabled by default.
+- **DENGINE_ENABLE_GL_DEBUG**: Enable glGetError() debug
 
 ## Screenshots
 <img src="readme_assets/obj.png" alt="obj" />
