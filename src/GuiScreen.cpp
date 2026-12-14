@@ -7,15 +7,22 @@ GuiScreen::GuiScreen(RenderUtils* re, Input* inputSys, Vector2 viewport) {
 	guiCam->setCameraPos(Vector3(0.0f, 0.0f, 1.0f));
 	guiCam->lookAt(Vector3(0.0f, 0.0f, 0.0f));
 	if (input != nullptr) {
-		input->addMousePosCallback([this](double x, double y) {
+		input->addMousePosCallback([this](double x, double y) -> bool {
+			bool anyHovered = false;
 			for (auto& btn : buttons) {
-				btn->checkMousePosition(x, y);
+				if (btn->checkMousePosition(x, y)) {
+					anyHovered = true;
+				}
 			}
+			return anyHovered;
 		});
-		input->addMouseButtonCallback([this](int button, int action) {
+		input->addMouseButtonCallback([this](int button, int action) -> bool {
 			for (auto& btn : buttons) {
-				btn->handleMouseClick(button, action);
+				if (btn->handleMouseClick(button, action)) {
+					return true;
+				}
 			}
+			return false;
 		});
 	}
 }
